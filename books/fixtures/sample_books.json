@@ -1,0 +1,74 @@
+[
+  {
+    "model": "books.book",
+    "pk": 1,
+    "fields": {
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "price": "39.99",
+      "stock": 12,
+      "cover": "",
+      "created": "2026-12-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "books.book",
+    "pk": 2,
+    "fields": {
+      "title": "The Pragmatic Programmer",
+      "author": "David Thomas",
+      "price": "44.50",
+      "stock": 8,
+      "cover": "",
+      "created": "2026-12-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "books.book",
+    "pk": 3,
+    "fields": {
+      "title": "Python Crash Course",
+      "author": "Eric Matthes",
+      "price": "29.99",
+      "stock": 15,
+      "cover": "",
+      "created": "2026-12-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "books.book",
+    "pk": 4,
+    "fields": {
+      "title": "Fluent Python",
+      "author": "Luciano Ramalho",
+      "price": "49.95",
+      "stock": 3,
+      "cover": "",
+      "created": "2026-12-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "books.book",
+    "pk": 5,
+    "fields": {
+      "title": "Automate the Boring Stuff",
+      "author": "Al Sweigart",
+      "price": "24.99",
+      "stock": 0,
+      "cover": "",
+      "created": "2026-12-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "books.book",
+    "pk": 6,
+    "fields": {
+      "title": "Django for Beginners",
+      "author": "William S. Vincent",
+      "price": "34.99",
+      "stock": 7,
+      "cover": "",
+      "created": "2026-12-06T10:00:00Z"
+    }
+  }
+]
