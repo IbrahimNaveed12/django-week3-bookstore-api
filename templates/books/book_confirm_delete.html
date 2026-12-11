@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Book | Bookstore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger text-white">Confirm Delete</div>
+      <div class="card-body p-4">
+        <p class="mb-4">Are you sure you want to delete '{{ book.title }}'?</p>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete</button>
+          <a href="{% url 'book_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
