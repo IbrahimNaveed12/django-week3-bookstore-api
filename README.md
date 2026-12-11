@@ -98,6 +98,15 @@ curl -X POST http://127.0.0.1:8000/api/books/ \
 
 ## Screenshots
 
-Screenshots will be added after live browser QA.
+- [Book List (Desktop)](screenshots/book_list.png)
+- [Book List (Mobile)](screenshots/mobile_list.png)
+- [Book Detail](screenshots/book_detail.png)
+- [Add / Edit Book Form](screenshots/book_form.png)
+- [Dashboard](screenshots/dashboard.png)
+- [Login](screenshots/login.png)
+- [Sign Up](screenshots/signup.png)
+- [Django Admin](screenshots/admin.png)
+- [DRF Browsable API](screenshots/browsable_api.png)
+- [Swagger UI](screenshots/swagger_docs.png)
 
 Built during the Jamwah Studios Django Remote Internship, instructor: Jamshed Ali.
