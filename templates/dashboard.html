@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Bookstore{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Dashboard</h1>
+  <a href="{% url 'book_create' %}" class="btn btn-brand">+ Add Book</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Books</div>
+        <div class="h2 mb-0">{{ total_books }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Stock</div>
+        <div class="h2 mb-0">{{ total_stock }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Low Stock (&lt; 5)</div>
+        <div class="h2 mb-0">{{ low_stock|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold">Low Stock Books</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in low_stock %}
+        <tr>
+          <td><a href="{% url 'book_detail' book.pk %}" class="text-decoration-none">{{ book.title }}</a></td>
+          <td>{{ book.author }}</td>
+          <td>
+            {% if book.stock == 0 %}
+              <span class="badge bg-danger">0</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">{{ book.stock }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'book_update' book.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-3">All books have healthy stock.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
