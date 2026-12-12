@@ -23,8 +23,7 @@ load_dotenv(BASE_DIR / '.env')   # reads the .env file if it exists
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# keep the generated key as the local default; the real one comes from .env
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-=p7^%7aop^11$6l4k79tb01qdib5#qc-wei&93cn$ou&k!@%)@')
+SECRET_KEY = os.environ.get('SECRET_KEY')
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 

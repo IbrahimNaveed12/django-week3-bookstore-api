@@ -1,3 +1,4 @@
+import secrets
 from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -9,7 +10,8 @@ from .models import Book
 
 class BookWebsiteTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='alice', password='StrongPassword123!')
+        self.test_password = secrets.token_urlsafe(32)
+        self.user = User.objects.create_user(username='alice', password=self.test_password)
         self.book = Book.objects.create(
             title='Clean Code',
             author='Robert C. Martin',
@@ -29,7 +31,7 @@ class BookWebsiteTests(TestCase):
         self.assertRedirects(res, '/accounts/login/?next=/books/new/')
 
     def test_logged_in_create_edit_delete(self):
-        self.client.login(username='alice', password='StrongPassword123!')
+        self.client.login(username='alice', password=self.test_password)
 
         create_res = self.client.post(reverse('book_create'), {
             'title': 'Fluent Python',
@@ -55,7 +57,7 @@ class BookWebsiteTests(TestCase):
         self.assertFalse(Book.objects.filter(pk=new_book.pk).exists())
 
     def test_short_title_validation_error(self):
-        self.client.login(username='alice', password='StrongPassword123!')
+        self.client.login(username='alice', password=self.test_password)
         res = self.client.post(reverse('book_create'), {
             'title': 'Hi',
             'author': 'Test Author',
@@ -76,21 +78,22 @@ class BookWebsiteTests(TestCase):
         anon_res = self.client.get(reverse('dashboard'))
         self.assertRedirects(anon_res, '/accounts/login/?next=/dashboard/')
 
-        self.client.login(username='alice', password='StrongPassword123!')
+        self.client.login(username='alice', password=self.test_password)
         auth_res = self.client.get(reverse('dashboard'))
         self.assertEqual(auth_res.status_code, 200)
         self.assertContains(auth_res, 'Total Books')
 
     def test_signup_and_logout_methods(self):
+        signup_password = secrets.token_urlsafe(32)
         signup_res = self.client.post(reverse('signup'), {
             'username': 'bob',
-            'password1': 'AnotherStrongPass123!',
-            'password2': 'AnotherStrongPass123!',
+            'password1': signup_password,
+            'password2': signup_password,
         })
         self.assertEqual(signup_res.status_code, 302)
         self.assertTrue(User.objects.filter(username='bob').exists())
 
-        self.client.login(username='bob', password='AnotherStrongPass123!')
+        self.client.login(username='bob', password=signup_password)
         get_logout = self.client.get(reverse('logout'))
         self.assertEqual(get_logout.status_code, 405)
 
@@ -100,7 +103,8 @@ class BookWebsiteTests(TestCase):
 
 class BookAPITests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='apiuser', password='ApiPassword123!')
+        self.test_password = secrets.token_urlsafe(32)
+        self.user = User.objects.create_user(username='apiuser', password=self.test_password)
         self.book = Book.objects.create(
             title='Clean Code',
             author='Robert C. Martin',
@@ -112,7 +116,7 @@ class BookAPITests(APITestCase):
     def get_tokens(self):
         res = self.client.post('/api/token/', {
             'username': 'apiuser',
-            'password': 'ApiPassword123!',
+            'password': self.test_password,
         }, format='json')
         return res
 
@@ -136,7 +140,7 @@ class BookAPITests(APITestCase):
 
         bad_res = self.client.post('/api/token/', {
             'username': 'apiuser',
-            'password': 'wrong-password',
+            'password': secrets.token_urlsafe(32),
         }, format='json')
         self.assertEqual(bad_res.status_code, 401)
 

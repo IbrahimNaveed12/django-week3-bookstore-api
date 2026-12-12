@@ -106,7 +106,7 @@ python manage.py runserver
 
 | Variable | Default | Description |
 |---|---|---|
-| `SECRET_KEY` | local fallback | Django cryptographic signing key |
+| `SECRET_KEY` | required in `.env` | Django cryptographic signing key |
 | `DEBUG` | `True` | Enables debug mode (`True` or `False`) |
 | `DB_NAME` | `bookstore` | PostgreSQL database name |
 | `DB_USER` | `postgres` | PostgreSQL username |
@@ -179,7 +179,7 @@ Request:
 ```json
 {
   "username": "alice",
-  "password": "StrongPassword123!"
+  "password": "YOUR_PASSWORD"
 }
 ```
 Response (`200 OK`):
