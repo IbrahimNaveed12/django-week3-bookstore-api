@@ -131,7 +131,7 @@ python manage.py runserver
 
 ## Vercel deployment
 
-Vercel detects `manage.py` and uses the WSGI application configured by `pyproject.toml`. Set `SECRET_KEY`, `DEBUG=False`, and `USE_SQLITE=False` in the Vercel Production environment. Configure either `DATABASE_URL` for the managed PostgreSQL URL or the individual `DB_*` variables; the database must accept connections from Vercel and use the SSL settings required by its provider. Add any custom domain to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`. The Vercel-provided deployment hostname is handled automatically.
+Vercel detects `manage.py` and uses `bookstore.wsgi.application`, configured by `WSGI_APPLICATION`. The `.python-version` file pins Python 3.12. Set `SECRET_KEY`, `DEBUG=False`, and `USE_SQLITE=False` in the Vercel Production environment. Configure either `DATABASE_URL` for the managed PostgreSQL URL or the individual `DB_*` variables; the database must accept connections from Vercel and use the SSL settings required by its provider. Add any custom domain to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`. The Vercel-provided deployment hostname is handled automatically.
 
 `STATIC_ROOT` is configured so Vercel can collect and serve static assets. Run migrations against the production database before deploying requests. The function filesystem is ephemeral; uploaded media needs external object storage for persistence.
 

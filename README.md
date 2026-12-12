@@ -61,7 +61,7 @@ python manage.py runserver
 
 ## Deploy on Vercel
 
-Vercel detects the Django project and uses the explicit WSGI entrypoint in `pyproject.toml`. It collects static files during the build because `STATIC_ROOT` is configured.
+Vercel detects Django from `manage.py` and uses `bookstore.wsgi.application`, configured by `WSGI_APPLICATION`. The `.python-version` file pins Python 3.12, and Vercel collects static files during the build because `STATIC_ROOT` is configured.
 
 In the Vercel project's Production environment, set:
 
