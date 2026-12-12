@@ -107,13 +107,17 @@ python manage.py runserver
 | Variable | Default | Description |
 |---|---|---|
 | `SECRET_KEY` | required in `.env` | Django cryptographic signing key |
-| `DEBUG` | `True` | Enables debug mode (`True` or `False`) |
+| `DEBUG` | `False` when unset | Enables debug mode (`True` or `False`); keep it `False` in production |
+| `DATABASE_URL` | unset | Optional PostgreSQL connection URL; takes precedence over `DB_*` values unless SQLite mode is explicitly enabled |
 | `DB_NAME` | `bookstore` | PostgreSQL database name |
 | `DB_USER` | `postgres` | PostgreSQL username |
 | `DB_PASSWORD` | empty | PostgreSQL user password (never commit) |
 | `DB_HOST` | `localhost` | Database host |
 | `DB_PORT` | `5432` | Database port |
+| `DB_SSLMODE` | unset | Optional PostgreSQL SSL mode for `DB_*` configuration |
 | `USE_SQLITE` | `False` | Set `True` only as a local fallback without PostgreSQL |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Optional comma-separated Django hostnames; Vercel deployment hostnames are added automatically |
+| `CSRF_TRUSTED_ORIGINS` | unset | Optional comma-separated origins including scheme, e.g. `https://books.example.com` |
 
 ## Database
 
@@ -124,6 +128,12 @@ python manage.py runserver
    ```
 3. Set `USE_SQLITE=False` and fill `DB_PASSWORD` in `.env`.
 4. Run `python manage.py migrate` and optionally `python manage.py loaddata sample_books`.
+
+## Vercel deployment
+
+Vercel detects `manage.py` and uses the WSGI application configured by `pyproject.toml`. Set `SECRET_KEY`, `DEBUG=False`, and `USE_SQLITE=False` in the Vercel Production environment. Configure either `DATABASE_URL` for the managed PostgreSQL URL or the individual `DB_*` variables; the database must accept connections from Vercel and use the SSL settings required by its provider. Add any custom domain to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`. The Vercel-provided deployment hostname is handled automatically.
+
+`STATIC_ROOT` is configured so Vercel can collect and serve static assets. Run migrations against the production database before deploying requests. The function filesystem is ephemeral; uploaded media needs external object storage for persistence.
 
 ## Data Model
 

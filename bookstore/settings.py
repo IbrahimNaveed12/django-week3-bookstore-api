@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,8 +26,34 @@ load_dotenv(BASE_DIR / '.env')   # reads the .env file if it exists
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 SECRET_KEY = os.environ.get('SECRET_KEY')
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+if not SECRET_KEY:
+    raise ImproperlyConfigured('Set SECRET_KEY in the environment.')
+
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+    if host.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip().rstrip('/')
+    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+for vercel_host_variable in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+    vercel_host = os.environ.get(vercel_host_variable)
+    if vercel_host:
+        vercel_host = vercel_host.removeprefix('https://').removeprefix('http://').split('/', 1)[0]
+        if vercel_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_host)
+        vercel_origin = f'https://{vercel_host}'
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Application definition
@@ -77,6 +105,8 @@ WSGI_APPLICATION = 'bookstore.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
 if os.environ.get('USE_SQLITE') == 'True':
     DATABASES = {
         'default': {
@@ -84,7 +114,38 @@ if os.environ.get('USE_SQLITE') == 'True':
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+elif DATABASE_URL:
+    parsed_database_url = urlparse(DATABASE_URL)
+    database_name = parsed_database_url.path.lstrip('/')
+    if (
+        parsed_database_url.scheme not in ('postgres', 'postgresql')
+        or not parsed_database_url.hostname
+        or not database_name
+    ):
+        raise ImproperlyConfigured('DATABASE_URL must be a PostgreSQL URL with a host and database name.')
+
+    database_options = {}
+    sslmode = parse_qs(parsed_database_url.query).get('sslmode', [None])[0]
+    if sslmode:
+        database_options['sslmode'] = sslmode
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(database_name),
+            'USER': unquote(parsed_database_url.username or ''),
+            'PASSWORD': unquote(parsed_database_url.password or ''),
+            'HOST': parsed_database_url.hostname,
+            'PORT': str(parsed_database_url.port or ''),
+            'OPTIONS': database_options,
+        }
+    }
 else:
+    database_options = {}
+    sslmode = os.environ.get('DB_SSLMODE')
+    if sslmode:
+        database_options['sslmode'] = sslmode
+
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -93,6 +154,7 @@ else:
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', 'localhost'),
             'PORT': os.environ.get('DB_PORT', '5432'),
+            'OPTIONS': database_options,
         }
     }
 
@@ -131,7 +193,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 

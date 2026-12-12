@@ -59,6 +59,21 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+## Deploy on Vercel
+
+Vercel detects the Django project and uses the explicit WSGI entrypoint in `pyproject.toml`. It collects static files during the build because `STATIC_ROOT` is configured.
+
+In the Vercel project's Production environment, set:
+
+- `SECRET_KEY` to a unique Django secret; do not commit it.
+- `DEBUG=False`
+- `USE_SQLITE=False`
+- `DATABASE_URL` to the connection URL for a PostgreSQL database reachable from Vercel. Include the SSL mode required by the database provider, commonly `sslmode=require`. Alternatively, configure the `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` variables; use `DB_SSLMODE` if required.
+
+Vercel's `VERCEL_URL` is added to Django's allowed hosts and CSRF trusted origins automatically. For a custom domain, set `ALLOWED_HOSTS` to its hostname and `CSRF_TRUSTED_ORIGINS` to its full HTTPS origin, for example `https://books.example.com`.
+
+Run `python manage.py migrate` against the production database before serving requests. Vercel function storage is ephemeral, so uploaded media files are not durable; use external object storage before relying on cover uploads in production.
+
 ## URLs
 
 | Area | URL | Description |
