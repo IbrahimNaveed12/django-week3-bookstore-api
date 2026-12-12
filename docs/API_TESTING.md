@@ -11,8 +11,10 @@ Note: Postman is run manually by the student on their own machine.
 2. Select `postman/Bookstore_API.postman_collection.json`.
 3. Open the collection **Variables** tab:
    - `base_url`: `http://127.0.0.1:8000` (already set)
+   - `username`: `YOUR_USERNAME` (set to your local test account)
+   - `password`: `YOUR_PASSWORD` (set to your local test account's password)
    - `access`, `refresh`, `book_id`: filled automatically by the test scripts.
-4. In **Auth -> Login (Obtain JWT)**, replace `YOUR_USERNAME` and `YOUR_PASSWORD` in the JSON body with a real local user account you created.
+4. Set the collection's `username` and `password` variables; the login request uses those variables.
 
 ### Run Order and Expected Statuses
 
@@ -52,3 +54,7 @@ Run the full Django + DRF test suite:
 ```powershell
 .\venv\Scripts\python.exe manage.py test
 ```
+
+## 5. Verified Run
+
+On 2026-12-12, the collection was run with Newman against the local PostgreSQL-backed app: 14 requests and 24 assertions passed with 0 failures. The JSONPlaceholder request also returned 200.

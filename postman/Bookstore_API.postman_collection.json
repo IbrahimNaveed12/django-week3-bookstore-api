@@ -12,6 +12,16 @@
       "type": "string"
     },
     {
+      "key": "username",
+      "value": "YOUR_USERNAME",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "YOUR_PASSWORD",
+      "type": "string"
+    },
+    {
       "key": "access",
       "value": "",
       "type": "string"
@@ -98,7 +108,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"YOUR_USERNAME\",\n  \"password\": \"YOUR_PASSWORD\"\n}"
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/token/",
